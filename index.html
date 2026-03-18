@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>TravelBuddy Full App</title>
+</head>
+<body class="bg-[#0a2a3a] min-h-screen flex flex-col font-sans text-white transition-all duration-500">
+
+    <header class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <h1 class="text-xl font-bold tracking-tight">TravelBuddy <span class="text-[10px] font-light opacity-60 uppercase">home</span></h1>
+        
+        <div id="loggedOutUI" class="flex space-x-2">
+            <button onclick="openModal('login')" class="px-4 py-1.5 border border-white/30 rounded-full text-xs hover:bg-white/10">Sign in</button>
+            <button onclick="openModal('register')" class="px-4 py-1.5 bg-white text-[#0a2a3a] rounded-full text-xs font-bold hover:bg-gray-200">Register</button>
+        </div>
+
+        <div id="loggedInUI" class="hidden items-center space-x-3">
+            <span id="userNameDisplay" class="text-sm font-medium border-r border-white/20 pr-3"></span>
+            <button onclick="handleLogout()" class="text-xs text-red-300 hover:text-red-400 font-bold uppercase tracking-widest">Logout</button>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center pt-12 px-6">
+        
+        <div id="countryContainer" class="w-full max-w-md space-y-3 mb-8">
+            </div>
+
+        <div id="actionArea" class="w-full max-w-md text-center">
+            <button id="addBtn" onclick="initiateAddCountry()" 
+                class="w-full bg-white py-4 rounded-xl shadow-2xl flex items-center justify-center space-x-2 transition-all active:scale-95 disabled:opacity-30 disabled:grayscale">
+                <span class="text-[#0a2a3a] text-xl font-black">+</span>
+                <span class="text-[#0a2a3a] font-black tracking-widest text-sm uppercase">Add Country</span>
+            </button>
+            <p id="lockMessage" class="mt-4 text-xs text-white/40 italic">Sign in to start your travel list</p>
+        </div>
+    </main>
+
+    <div id="authModal" class="fixed inset-0 bg-[#0a2a3a]/90 backdrop-blur-md hidden items-center justify-center p-6 z-50">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 text-gray-900 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="modalTitle" class="text-2xl font-black text-[#0a2a3a]">Login</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-black text-2xl">&times;</button>
+            </div>
+            
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <input type="email" id="emailField" placeholder="Email address" required 
+                    class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-[#0a2a3a]">
+                <input type="password" id="pwField" placeholder="Password" required 
+                    class="w-full p-4 bg-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-[#0a2a3a]">
+                <button type="submit" id="submitBtn" class="w-full bg-[#0a2a3a] text-white py-4 rounded-xl font-bold shadow-lg hover:bg-[#143d52]">
+                    Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PERSISTENCE ---
+        let currentUser = localStorage.getItem('user') || null;
+        let countries = JSON.parse(localStorage.getItem('countries')) || [];
+        let authMode = 'login';
+
+        // --- INITIALIZE UI ---
+        function init() {
+            renderAuthUI();
+            renderCountries();
+        }
+
+        function renderAuthUI() {
+            const loggedOut = document.getElementById('loggedOutUI');
+            const loggedIn = document.getElementById('loggedInUI');
+            const addBtn = document.getElementById('addBtn');
+            const lockMsg = document.getElementById('lockMessage');
+
+            if (currentUser) {
+                loggedOut.classList.add('hidden');
+                loggedIn.classList.replace('hidden', 'flex');
+                document.getElementById('userNameDisplay').innerText = currentUser;
+                addBtn.disabled = false;
+                lockMsg.classList.add('hidden');
+            } else {
+                loggedOut.classList.replace('hidden', 'flex');
+                loggedIn.classList.add('hidden');
+                addBtn.disabled = true;
+                lockMsg.classList.remove('hidden');
+            }
+        }
+
+        // --- AUTH LOGIC ---
+        function openModal(mode) {
+            authMode = mode;
+            document.getElementById('modalTitle').innerText = mode === 'login' ? 'Welcome Back' : 'Join TravelBuddy';
+            document.getElementById('submitBtn').innerText = mode === 'login' ? 'Sign In' : 'Create Account';
+            document.getElementById('authModal').classList.replace('hidden', 'flex');
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').classList.replace('flex', 'hidden');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailField').value;
+            currentUser = email.split('@')[0];
+            localStorage.setItem('user', currentUser);
+            closeModal();
+            renderAuthUI();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('user');
+            currentUser = null;
+            renderAuthUI();
+        }
+
+        // --- COUNTRY LOGIC ---
+        function initiateAddCountry() {
+            const name = prompt("Enter the country name:");
+            if (name && name.trim()) {
+                countries.push({ id: Date.now(), name: name.trim() });
+                localStorage.setItem('countries', JSON.stringify(countries));
+                renderCountries();
+            }
+        }
+
+        function removeCountry(id) {
+            countries = countries.filter(c => c.id !== id);
+            localStorage.setItem('countries', JSON.stringify(countries));
+            renderCountries();
+        }
+
+        function renderCountries() {
+            const container = document.getElementById('countryContainer');
+            container.innerHTML = countries.map(c => `
+                <div class="bg-white/10 border border-white/20 p-4 rounded-xl flex justify-between items-center animate-in slide-in-from-bottom-2 duration-300">
+                    <span class="font-bold tracking-wide">${c.name}</span>
+                    <button onclick="removeCountry(${c.id})" class="text-xs text-white/40 hover:text-white uppercase font-bold">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        init();
+    </script>
+</body>
+</html>

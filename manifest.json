@@ -1,0 +1,31 @@
+{
+  "short_name": "TravelBuddy",
+  "name": "TravelBuddy: My Country Tracker",
+  "description": "Keep track of all the countries you have visited.",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://via.placeholder.com/512",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#0a2a3a",
+  "display": "standalone",
+  "scope": "./",
+  "theme_color": "#0a2a3a",
+  "shortcuts": [
+    {
+      "name": "Add New Country",
+      "short_name": "Add",
+      "description": "Jump straight to adding a country",
+      "url": "./index.html?action=add",
+      "icons": [{ "src": "https://via.placeholder.com/192", "sizes": "192x192" }]
+    }
+  ]
+}
